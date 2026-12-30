@@ -1,0 +1,8 @@
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;padding:32px 16px;color:#fff;font:16px/1.5 system-ui,sans-serif;text-align:center;background:radial-gradient(ellipse at 50% 20%,#3a0509,#120103 45%,#000 75%) #000}
+.disque{width:min(76vw,52vh,480px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#19090b,#000 68%);box-shadow:0 0 0 1px #ff000a55,0 0 0 12px #0b0203,0 0 0 13px #ff000a33,0 30px 90px #ff000a44}
+svg.horloge{width:100%;display:block}.pt{fill:#ff000a;opacity:.1;transition:opacity .4s}.pt.on{opacity:1;filter:drop-shadow(0 0 5px #ff000a)}
+.heure{fill:#ff000a;filter:drop-shadow(0 0 6px currentColor);animation:teinte 10s linear infinite}@keyframes teinte{to{filter:hue-rotate(360deg) drop-shadow(0 0 6px #ff000a)}}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,260px));gap:20px;width:100%;justify-content:center}
+a{color:#fff;text-decoration:none;border:1px solid #ff000a44;border-radius:20px;background:linear-gradient(160deg,#22080b,#090102);padding:24px 16px;transition:transform .2s,box-shadow .2s,border-color .2s}a:hover,a:focus-visible{transform:translateY(-6px);border-color:#ff000a;box-shadow:0 14px 40px #ff000a55}
+a svg{width:52px;height:52px;fill:none;stroke:#ff2b33;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}a b{display:block;font-size:24px;margin:8px 0 2px}a span{color:#c9a3a6}.retour{padding:12px 32px;border-radius:40px}
+@media(max-width:640px){nav{grid-template-columns:minmax(0,320px)}}@media(prefers-reduced-motion:reduce){.heure{animation:none}}

@@ -1,0 +1,37 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Undercover 01:40</title><link rel="stylesheet" href="hub.css">
+<style>
+[hidden]{display:none!important}h1,h2{margin:0;color:#ff2b33}button,label.zone{font:inherit;font-size:20px;color:#fff;cursor:pointer;border:1px solid #ff000a88;border-radius:40px;padding:12px 30px;background:linear-gradient(160deg,#3a0c11,#120204)}button:hover,button:focus-visible,label.zone:hover{box-shadow:0 0 24px #ff000a99}
+section{display:flex;flex-direction:column;align-items:center;gap:24px}.nb{display:flex;align-items:center;gap:24px}.nb output{font-size:64px;min-width:90px;color:#ff2b33;text-shadow:0 0 18px #ff000a}
+#carte{width:min(80vw,300px);height:420px;padding:0;border:0;background:none;perspective:1000px;box-shadow:none}#in{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s}#carte.ret #in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;border-radius:24px;border:3px solid #ff000a;backface-visibility:hidden;box-shadow:0 0 40px #ff000a55;background:radial-gradient(circle,#3a0c11,#090102)}.dos{font-size:110px;color:#ff2b33}.avant{transform:rotateY(180deg)}#role{font-size:30px}#mot{font-size:44px;font-weight:bold;color:#ff2b33}
+#compte{font-size:150px;line-height:1;color:#ff2b33;text-shadow:0 0 30px #ff000a}
+.zone{display:block;width:min(90vw,460px);padding:34px 20px!important;border:2px dashed #ff2b33!important;border-radius:24px!important}.zone input{position:absolute;opacity:0;width:1px}.zone:focus-within,.zone.survol{box-shadow:0 0 30px #ff000a;background:#4a0d13}
+</style><body>
+<a class="retour" href="index.html">Accueil</a><h1>Undercover</h1>
+<section id="reglages"><p>Combien de joueurs ?</p><div class="nb"><button id="moins" aria-label="Retirer un joueur">−</button><output id="nb">4</output><button id="plus" aria-label="Ajouter un joueur">+</button></div><label class="zone" id="zone">Glisse ton fichier .sql ici ou clique pour le choisir <input type="file" id="f" accept=".sql"></label><p id="info" aria-live="polite"></p><button id="go" disabled>Distribuer les cartes</button></section>
+<section id="tour" hidden><h2 id="titre"></h2><button id="carte"><span id="in"><span class="face dos">?</span><span class="face avant"><span id="role"></span><span id="mot"></span></span></span></button><p id="aide" aria-live="polite"></p></section>
+<section id="attente" hidden><p>Ferme les yeux et passe l’écran au suivant</p><div id="compte"></div></section>
+<section id="fin" hidden><h2>Tout le monde a sa carte !</h2><p id="verdict">Chacun donne un indice, puis votez.</p><button id="reveler">Révéler l’imposteur</button><button id="save">Télécharger mots.sql à jour</button><button id="encore">Nouvelle partie</button></section>
+<script>
+const $=i=>document.getElementById(i);let N=4,paires=[],pile=[],paire,imp,j;
+const hasard=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
+let texte='',jouees=new Set();try{jouees=new Set(JSON.parse(localStorage.getItem('uc-jouees'))||[])}catch(e){}
+const voir=id=>['reglages','tour','attente','fin'].forEach(s=>$(s).hidden=s!==id);
+const nombre=d=>{N=Math.min(12,Math.max(3,N+d));$('nb').textContent=N};$('moins').onclick=()=>nombre(-1);$('plus').onclick=()=>nombre(1);
+async function charger(file){if(!file)return;const t=(texte=await file.text()).replace(/^\s*--.*$/gm,'');
+paires=[...t.matchAll(/VALUES\s*\(\s*'((?:[^']|'')*)'\s*,\s*'((?:[^']|'')*)'\s*\)/gi)].map(m=>[m[1],m[2]].map(x=>x.replace(/''/g,"'")));pile=paires.filter(p=>!jouees.has(p.join('|')));
+$('info').textContent=paires.length?`${pile.length} paires à jouer sur ${paires.length}`:'Aucune paire trouvée dans ce fichier.';$('go').disabled=!paires.length}
+$('f').onchange=e=>charger(e.target.files[0]);
+ondragover=e=>{e.preventDefault();$('zone').classList.add('survol')};ondragleave=e=>{if(!e.relatedTarget)$('zone').classList.remove('survol')};
+ondrop=e=>{e.preventDefault();$('zone').classList.remove('survol');if(!$('reglages').hidden)charger(e.dataTransfer.files[0])};
+$('go').onclick=()=>{if(!pile.length){paires.forEach(p=>jouees.delete(p.join('|')));pile=[...paires]}paire=pile.splice(hasard(pile.length),1)[0];imp=hasard(N);jouees.add(paire.join('|'));try{localStorage.setItem('uc-jouees',JSON.stringify([...jouees]))}catch(e){}j=0;joueur()};
+function joueur(){voir('tour');const c=$('carte');c.classList.remove('ret');$('titre').textContent=`Joueur ${j+1}, voici ta carte`;$('aide').textContent='Clique sur la carte pour la retourner.';$('role').textContent=$('mot').textContent=''}
+$('carte').onclick=()=>{const c=$('carte');if(c.dataset.bloc)return;
+if(!c.classList.contains('ret')){$('role').textContent=j===imp?'Tu es l’imposteur':'Tu es safe';$('mot').textContent=paire[j===imp?1:0];c.classList.add('ret');$('aide').textContent='Mémorise, puis clique à nouveau pour la cacher.';return}
+c.classList.remove('ret');c.dataset.bloc=1;setTimeout(()=>{delete c.dataset.bloc;$('role').textContent=$('mot').textContent='';if(++j>=N){$('verdict').textContent='Chacun donne un indice, puis votez.';return voir('fin')}rebours(5)},650)};
+function rebours(s){voir('attente');$('compte').textContent=s;const t=setInterval(()=>{if(--s)$('compte').textContent=s;else{clearInterval(t);joueur()}},1000)}
+$('reveler').onclick=()=>$('verdict').textContent=`L’imposteur était le joueur ${imp+1}. Mot safe : ${paire[0]}. Mot imposteur : ${paire[1]}.`;
+$('save').onclick=()=>{const s=texte.split('\n').map(l=>{const m=l.match(/^\s*INSERT.*VALUES\s*\(\s*'((?:[^']|'')*)'\s*,\s*'((?:[^']|'')*)'/i);return m&&jouees.has([m[1],m[2]].map(x=>x.replace(/''/g,"'")).join('|'))?'-- '+l:l}).join('\n');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/plain'}));a.download='mots.sql';a.click()};
+$('encore').onclick=()=>voir('reglages');
+</script><script src="menu.js"></script></body></html>
